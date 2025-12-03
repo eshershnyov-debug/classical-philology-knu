@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Античний Театр</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #0a0a0a;
+            color: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: none;
+            opacity: 0;
+            position: relative;
+        }
+
+        .page.active {
+            display: flex;
+            animation: fadeIn 1.2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Частинки */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #d4af37;
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            50% { transform: translateY(-20vh) translateX(100px); }
+        }
+
+        /* Навігація */
+        nav {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 15px;
+            background: rgba(10, 10, 10, 0.8);
+            padding: 20px 30px;
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        nav button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.3);
+            border: none;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        nav button::after {
+            content: attr(data-label);
+            position: absolute;
+            bottom: 150%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(10, 10, 10, 0.9);
+            color: #d4af37;
+            padding: 8px 15px;
+            border-radius: 8px;
+            white-space: nowrap;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        nav button:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        nav button.active {
+            background: #d4af37;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            width: 40px;
+        }
+
+        nav button:hover {
+            background: #d4af37;
+            transform: scale(1.2);
+        }
+
+        /* Сторінка 1 - Титульна */
+        #page1 {
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a0a 100%);
+        }
+
+        .title-container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .main-title {
+            font-size: 5vw;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #d4af37 0%, #f0e6d2 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            animation: titleFloat 4s ease-in-out infinite;
+            line-height: 1.3;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .subtitle {
+            font-size: 1.5vw;
+            color: rgba(245, 245, 245, 0.7);
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            animation: subtitleFade 2s ease-in-out;
+        }
+
+        @keyframes subtitleFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ornament {
+            position: absolute;
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+
+        .ornament-top {
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: ornamentGlow 3s ease-in-out infinite;
+        }
+
+        .ornament-bottom {
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: ornamentGlow 3s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes ornamentGlow {
+            0%, 100% { opacity: 0.3; width: 200px; }
+            50% { opacity: 1; width: 300px; }
+        }
+
+        /* Сторінки з контентом */
+        .content-page {
+            justify-content: center;
+            align-items: center;
+            padding: 100px 50px;
+            background: #0a0a0a;
+        }
+
+        .content-box {
+            max-width: 800px;
+            position: relative;
+            z-index: 10;
+            animation: contentSlide 1s ease;
+        }
+
+        @keyframes contentSlide {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-number {
+            font-size: 8vw;
+            color: rgba(212, 175, 55, 0.1);
+            font-weight: 700;
+            position: absolute;
+            top: -20px;
+            left: -50px;
+            z-index: -1;
+            animation: numberPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes numberPulse {
+            0%, 100% { transform: scale(1); opacity: 0.1; }
+            50% { transform: scale(1.1); opacity: 0.2; }
+        }
+
+        h2 {
+            font-size: 3em;
+            font-weight: 300;
+            color: #d4af37;
+            margin-bottom: 40px;
+            letter-spacing: 0.1em;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: #d4af37;
+            animation: lineGrow 1.5s ease forwards 0.5s;
+        }
+
+        @keyframes lineGrow {
+            to { width: 100%; }
+        }
+
+        .text-section {
+            margin: 40px 0;
+            opacity: 0;
+            animation: textAppear 1s ease forwards;
+            animation-delay: 0.8s;
+        }
+
+        @keyframes textAppear {
+            to { opacity: 1; }
+        }
+
+        .text-section h3 {
+            font-size: 1.8em;
+            color: #d4af37;
+            font-weight: 300;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .text-section p {
+            font-size: 1.1em;
+            line-height: 1.8;
+            color: rgba(245, 245, 245, 0.8);
+            font-weight: 300;
+        }
+
+        /* Декоративні елементи */
+        .circle {
+            position: absolute;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 50%;
+            animation: circleRotate 20s linear infinite;
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            right: 10%;
+        }
+
+        .circle-2 {
+            width: 200px;
+            height: 200px;
+            bottom: 20%;
+            left: 15%;
+            animation-duration: 25s;
+            animation-direction: reverse;
+        }
+
+        @keyframes circleRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Іконки */
+        .icon {
+            font-size: 4em;
+            margin: 30px 0;
+            display: inline-block;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Театральна діаграма */
+        .theater-parts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .part {
+            background: rgba(212, 175, 55, 0.05);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 2px solid #d4af37;
+            transition: all 0.5s ease;
+            opacity: 0;
+            animation: partSlide 0.8s ease forwards;
+        }
+
+        .part:nth-child(1) { animation-delay: 1s; }
+        .part:nth-child(2) { animation-delay: 1.2s; }
+        .part:nth-child(3) { animation-delay: 1.4s; }
+        .part:nth-child(4) { animation-delay: 1.6s; }
+
+        @keyframes partSlide {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .part:hover {
+            background: rgba(212, 175, 55, 0.1);
+            transform: translateX(10px);
+            border-left-width: 4px;
+        }
+
+        .part h4 {
+            color: #d4af37;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .part p {
+            color: rgba(245, 245, 245, 0.7);
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .main-title { font-size: 8vw; }
+            .subtitle { font-size: 3vw; }
+            .content-page { padding: 80px 20px; }
+            h2 { font-size: 2em; }
+            .page-number { font-size: 15vw; left: -20px; }
+            .theater-parts { grid-template-columns: 1fr; }
+            nav { padding: 15px 20px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <button data-label="Головна" class="active" onclick="showPage(1)"></button>
+        <button data-label="Види вистав" onclick="showPage(2)"></button>
+        <button data-label="Театр у масках" onclick="showPage(3)"></button>
+        <button data-label="Грецький театр" onclick="showPage(4)"></button>
+        <button data-label="Сучасні герої" onclick="showPage(5)"></button>
+    </nav>
+
+    <!-- Сторінка 1 -->
+    <div id="page1" class="page active">
+        <div class="particles" id="particles1"></div>
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="title-container">
+            <div class="ornament ornament-top"></div>
+            <h1 class="main-title">Античний театр<br>та сучасна драма</h1>
+            <p class="subtitle">АНТИЧНІ ТА СУЧАСНІ СУПЕРГЕРОЇ</p>
+            <div class="ornament ornament-bottom"></div>
+        </div>
+    </div>
+
+    <!-- Сторінка 2 -->
+    <div id="page2" class="page content-page">
+        <div class="particles" id="particles2"></div>
+        <div class="circle circle-1"></div>
+        <div class="content-box">
+            <div class="page-number">02</div>
+            <h2>Види вистав</h2>
+            
+            <div class="text-section">
+                <p>Всі вистави, які дійшли до нас з часів Давньої Греції були написані і вперше представлені в Афінах в 5 та 4 століттях...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">🎭</div>
+                <h3>Комедія</h3>
+                <p>Давньогрецька комедія зазвичай розповідає історію про звичайних людей в сучасному суспільстві, інколи з дрібкою доданої фантастики...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">⚡</div>
+                <h3>Трагедії</h3>
+                <p>Трагедії здебільшого поставлені в далекому минулому з такими героями, як королі і королеви, боги...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">🍷</div>
+                <h3>Діоніс</h3>
+                <p>Діоніс є богом театру, вина та вечірок. Також відомий, як Бахус або Елефтерій...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сторінка 3 -->
+    <div id="page3" class="page content-page">
+        <div class="particles" id="particles3"></div>
+        <div class="circle circle-2"></div>
+        <div class="content-box">
+            <div class="page-number">03</div>
+            <h2>Театр у масках</h2>
+            
+            <div class="text-section">
+                <p>Можливо ви бачили, що символ театру є пара масок одна із яких усміхається, інша хмуриться...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">⚔️</div>
+                <h3>Одіссей</h3>
+                <p>Першого героя якого ми зустрічаємо у фільми звуть Одіссей. Одіссей це герой грецької міфології найбільш відомий роллю у Троянській війні...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">🏛️</div>
+                <h3>Тесей</h3>
+                <p>Наступний персонаж з яким ми зустрічаємось це Тесей. Він герой грецької міфології найвідоміший свою перемогою над Мінотавром...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">🛡️</div>
+                <h3>Ахіллес</h3>
+                <p>Ахіллес був героєм Троянської війни в грецькій міфології і вважається найвеличнішим воїном свого часу...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сторінка 4 -->
+    <div id="page4" class="page content-page">
+        <div class="particles" id="particles4"></div>
+        <div class="circle circle-1"></div>
+        <div class="content-box">
+            <div class="page-number">04</div>
+            <h2>Давньогрецький театр</h2>
+            
+            <div class="text-section">
+                <p>Давньогрецькі театри — це напівкруглі споруди, відкриті до негоди, які могли вміщувати близько 15 000 осіб в Афінах...</p>
+            </div>
+
+            <div class="theater-parts">
+                <div class="part">
+                    <h4>Театрон</h4>
+                    <p>Місце, де сиділа публіка, складалося з вигнутих кам'яних лав</p>
+                </div>
+                <div class="part">
+                    <h4>Оркестр</h4>
+                    <p>Місце де виступав хор, означає «місце для танців»</p>
+                </div>
+                <div class="part">
+                    <h4>Скене</h4>
+                    <p>Будівля позаду виконавців, закулісне приміщення</p>
+                </div>
+                <div class="part">
+                    <h4>Пароди</h4>
+                    <p>Проходи з обох боків для акторів та глядачів</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Сторінка 5 -->
+    <div id="page5" class="page content-page">
+        <div class="particles" id="particles5"></div>
+        <div class="circle circle-2"></div>
+        <div class="content-box">
+            <div class="page-number">05</div>
+            <h2>Сучасні герої</h2>
+            
+            <div class="text-section">
+                <div class="icon">🦸</div>
+                <h3>Modern Heroes</h3>
+                <p>Концепція героя змінювалося під плином часу, та сучасне розуміння героя може суттєво відрізняється від класичних або традиційних визначень...</p>
+            </div>
+
+            <div class="text-section">
+                <div class="icon">⚡</div>
+                <h3>Super Heroes</h3>
+                <p>Коли сьогодні люди думають про героїв, багато кому на думку спадають "супергерої" як то Бетоман чи Супермен...</p>
+            </div>
+
+            <div class="text-section">
+                <p>До поширених характеристик сучасного героя часто відносять: мужність, рішучість, співчуття, стійкість...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Створення частинок
+        function createParticles(containerId) {
+            const container = document.getElementById(containerId);
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles('particles1');
+        createParticles('particles2');
+        createParticles('particles3');
+        createParticles('particles4');
+        createParticles('particles5');
+
+        function showPage(pageNum) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById('page' + pageNum).classList.add('active');
+            document.querySelectorAll('nav button')[pageNum - 1].classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
